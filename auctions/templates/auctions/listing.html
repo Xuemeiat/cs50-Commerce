@@ -1,0 +1,93 @@
+{% extends 'auctions/layout.html' %}
+
+{% block body %}
+    <h2>{{listing.title}}</h2>
+    <img src="{{listing.image_url}}" alt="{{listing.title}}" style="max-width:200px;">
+    <p>{{listing.description}}</p>
+    <p><strong>Current price:</strong> ${{listing.current_price}}</p>
+    <p><strong>Posted by: </strong> {{listing.owner.username}}</p>
+    <p><strong>Created:</strong> {{ listing.created_at|date:"j F, Y H:i" }}</p>
+
+    {% if is_owner and listing.is_active %}
+        <form action="{% url 'close_auction' listing.id %}" method="POST">
+            {% csrf_token %}
+            <div class="mb-3">
+            <button type="submit" class="btn btn-outline-primary">Close Auction</button>
+            </div>
+        </form>
+    {% endif %}
+
+    {% if is_winner and  not listing.is_active %}
+        <p><strong>Congratulations! You won this auction.</strong></p>
+    {% endif %}
+
+    {% if user.is_authenticated %}
+        {% if listing.is_active %}
+            <form action="{% url 'place_bid' listing.id %}" method="POST">
+                
+                {% csrf_token %}
+                <div class="mb-3">
+                    <input type="number" name="bid" step="0.01">
+                    <button type="submit" class="btn btn-primary">Place Bid</button>
+                </div>
+            </form>
+
+           
+        {% else %}
+        <p class="text-danger">Bidding is closed</p>    
+        {% endif %}
+         <form action="{% url 'user_watchlist' listing.id %}" method="POST">
+                {% csrf_token %}
+                {% if user in listing.watchlist.all %}
+                <div class="mb-3">
+                    <button type="submit" class="btn btn-danger">Remove from a watchlist</button>
+                </div>
+                {% else %}
+                <div class="mb=3">
+                    <button type="submit" class="btn btn-primary">Add to a watchlist</button>
+                </div>
+                {% endif %}
+            </form>
+
+    {% else %}
+        <p><em><a href="{% url 'login' %}">Log in</a> to add this item to your Watchlist</em></p>
+    {% endif %}
+
+    <h4>Comments</h4>
+    {% for comment in comments %}
+        <div class="comment">
+            <p>{{ comment.commenter.username }} ({{comment.created_at|date:"j F, Y H:i" }})</p>
+            <p>{{ comment.content }}</p>
+        </div>
+    {% empty %}
+        <p>No comments yet. Be the first to leave a comment.</p>
+    {% endfor %}
+
+    {% if user.is_authenticated %}
+        <form action="{% url 'post_comment' listing.id %}" method="POST">
+            {% csrf_token %}
+                <div class="mb-3">
+                <textarea name="content" placeholder="Write your comment here..." rows="4" required></textarea>
+                <button type="submit" class="btn btn-outline-primary">Add comment</button>
+            </div>
+        </form>
+    {% else %}
+        <p><a href="{% url 'login' %}">Log in</a> to leave a comment.</p>
+    {% endif %}
+
+    
+
+    {% if messages %}
+         {% for message in messages %}
+            {% if message.tags == "error" %}
+                <div class="alert alert-danger">{{message}}</div>
+            {% elif message.tags == "success" %}
+                <div class="alert alert-success">{{message}}</div>    
+            {% else %}
+                <div class="alert alert-light">{{message}}</div>
+            {% endif %}
+        {% endfor %}
+    {% endif%}
+
+    
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends 'auctions/layout.html' %}
+
+{% block body %}
+{% if user.is_authenticated %}
+    {% for listing in user_watchlist %}
+        <a href="{% url 'a_listing' listing.id %}">
+        <h4>{{ listing.title }}</h4>
+        </a>
+    {% empty %}
+        <p>Your watchlist is empty.</p>
+    {% endfor %}
+{% else %}
+        <p><em><a href="{% url 'login' %}">Log in</a> to watch your Watchlist</em></p>
+{% endif %}
+
+    
+            
+{% endblock %}
